@@ -1,0 +1,14 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/board"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+    android:paddingHorizontal="14dp" android:paddingVertical="6dp" android:background="@drawable/widget_day">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="40dp" android:gravity="center_vertical">
+        <ImageView android:layout_width="27dp" android:layout_height="27dp" android:src="@mipmap/ic_northtock" android:contentDescription="NorthTock"/>
+        <TextView android:id="@+id/heading" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:gravity="center_vertical" android:paddingStart="6dp" android:textStyle="bold" android:textSize="15sp"
+            android:maxLines="1" android:ellipsize="end" android:text="NorthTock" android:textColor="#192D49"/>
+        <TextView android:id="@+id/add" android:layout_width="40dp" android:layout_height="match_parent"
+            android:gravity="center" android:text="＋" android:textSize="23sp" android:textColor="#2465D3" android:contentDescription="新建任务"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/items" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:orientation="vertical"/>
+</LinearLayout>

@@ -1,0 +1,14 @@
+/target/
+*.apk
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+key-password.txt
+local.properties
+.env*
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

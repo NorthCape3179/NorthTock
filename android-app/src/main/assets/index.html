@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; form-action 'none'; base-uri 'none';">
+  <title>NorthTock</title>
+  <link rel="stylesheet" href="app.css">
+  <script defer src="home-greeting.js"></script>
+  <script defer src="date-picker.js"></script>
+  <script defer src="repeat.js"></script>
+  <script defer src="choices.js"></script>
+  <script defer src="photos.js"></script>
+  <script defer src="agenda.js"></script>
+  <script defer src="someday-layout.js"></script>
+  <script defer src="someday-colors.js"></script>
+  <script defer src="someday-map.js"></script>
+  <script defer src="someday.js"></script>
+  <script defer src="planner.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="app-bar">
+    <div class="bar-inner">
+      <button id="back" class="back" type="button" aria-label="返回" hidden></button>
+      <button id="home" class="brand" type="button" aria-label="返回任务首页">
+        <img src="brand.png" alt="" width="38" height="38">NorthTock
+      </button>
+      <button id="review-link" type="button" class="bar-action" aria-label="时间回顾"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v14q0 2 2 2h15M9 15v-4m5 4V5m5 10V8"/></svg></button>
+      <button id="calendar-link" class="bar-action" type="button" aria-label="提醒与外观设置"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0c0 6 2.4 5.2 2.4 7.2H3.6C3.6 15.2 6 16 6 10ZM10 20q2 2 4 0M12 2v2"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <p id="feedback" role="status" hidden></p>
+    <section id="list-screen" class="screen">
+      <header class="hero">
+        <svg id="coast" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 -80 400 224">
+          <defs>
+            <linearGradient id="lamp-beam">
+              <stop stop-color="#ffefac" stop-opacity="0"/><stop offset="1" stop-color="#ffefac" stop-opacity=".88"/>
+            </linearGradient>
+            <radialGradient id="glow"><stop stop-color="#ffedaa"/><stop offset="1" stop-color="#ffedaa" stop-opacity="0"/></radialGradient>
+            <linearGradient id="sky" x2="0" y2="1">
+              <stop stop-color="var(--sky, #a9d6fd)"/><stop offset=".55" stop-color="var(--sky-mid, #def3ff)"/><stop offset=".8" stop-color="var(--sky-end, #fff3d8)"/>
+            </linearGradient>
+            <linearGradient id="water" x2=".22" y2="1">
+              <stop stop-color="var(--sea, #b2e5fa)"/><stop offset="1" stop-color="var(--sea-end, #589ddb)"/>
+            </linearGradient>
+            <linearGradient id="haze">
+              <stop stop-color="var(--mist, #e3f1ff)"/><stop offset=".32" stop-color="var(--mist, #e3f1ff)" stop-opacity=".97"/>
+              <stop offset=".52" stop-color="var(--mist, #e3f1ff)" stop-opacity=".73"/><stop offset=".74" stop-color="var(--mist, #e3f1ff)" stop-opacity="0"/>
+            </linearGradient>
+            <path id="fir" d="M0 0l-4 12 2-1-4 9 3-1-5 10 7-1v5h2v-5l7 1-5-10 3 1-4-9 2 1z"/>
+            <path id="gull" d="M0 1q3-2 6 1 2-4 6-4" stroke="#30598a" stroke-linecap="round" fill="none" stroke-width="1.3"/>
+          </defs>
+          <path fill="var(--sky, #a9d6fd)" d="M0-80h400V1H0z"/>
+          <path fill="url(#sky)" d="M0 0h400v144H0z"/>
+          <path class="stars" fill="#fff6da" d="M253 12h2v2h-2zM240 30h1v1h-1zM276 24h2v2h-2zM334 17h2v2h-2zM371 39h2v2h-2zM383 7h2v2h-2zM294 10h1v1h-1zM265 44h1v1h-1zM320 6h1v1h-1zM354 30h1v1h-1zM394 28h1v1h-1zM267 7h1v1h-1z"/>
+          <g class="orb"><circle cx="303" cy="52" r="26" fill="#fff4cb" opacity=".34"/>
+          <circle cx="303" cy="52" r="20" fill="var(--sun, #ffdb91)"/>
+          <circle class="moon-cut" cx="311" cy="45" r="17" fill="var(--sky-mid,#def3ff)"/></g>
+          <path class="clouds" fill="#fff" opacity=".8" d="M180 39q17-5 25-4 9-12 22-6 14-24 40-5 5-1 14 4l14 2-67 3 28 3zM346 18l18-2q9-8 16-5 10-12 24-11v19zM280 58l25-2 10-3 14 2 15 3z"/>
+          <g class="gulls"><use xlink:href="#gull" transform="translate(272 37) rotate(-9)"/>
+          <use xlink:href="#gull" transform="translate(257 45) scale(.65)"/>
+          <use xlink:href="#gull" transform="translate(287 24) scale(.58)"/></g>
+          <path fill="var(--ridge, #a3c9eb)" d="M115 89l67-42 38 20 32-9 43 23 17-8 17 4 47-38 24 14v59H115z"/>
+          <path fill="var(--ridge-mid, #789fd3)" d="M100 97l86-21 18 4 26-13 16 9 17 4 26 14 25-2 37-16 14-2 35-14v54H100z"/>
+          <path fill="var(--ridge-front, #5582b9)" d="M142 94l26-17 42 12 17-1 58 18 56-4 59-22v36H142z"/>
+          <path fill="url(#water)" d="M0 105h400v39H0z"/>
+          <g class="waves"><path fill="#fbfdff" opacity=".86" d="M154 105h180l-37 2-69 1zM220 113l44-2 8 1zM244 120h38l-33 2zM245 138l45-1 11 2zM307 132l30-1 6 1zM223 129l34-1-3 2z"/>
+          <path fill="#ffecc7" d="M291 108h26l-19 2zM297 113l10-1 8 2zM287 117h23l-9 2zM301 122h20l-13 1z"/>
+          </g><g fill="#326593">
+            <use xlink:href="#fir" transform="translate(371 71) scale(.82)"/>
+            <use xlink:href="#fir" transform="translate(382 54) scale(1.35)"/>
+            <use xlink:href="#fir" transform="translate(393 62) scale(1.1)"/>
+            <use xlink:href="#fir" transform="translate(322 86) scale(.55)"/>
+          </g>
+          <path fill="#fefbf3" d="M334 99l5-43h12l6 43z"/>
+          <path fill="#abc9e5" d="M346 56h5l6 43h-10z"/>
+          <path fill="#ed674c" d="M337 70h16l1.5 11h-19z"/>
+          <path fill="#c54c3d" d="M346 70h7l1.5 11h-8z"/>
+          <path fill="#26507c" d="M335 56h20v3h-20zM343 98v-8a2 2 0 014 0v8zM344 62h2v4h-2z"/>
+          <g class="lamp"><path class="beam" fill="url(#lamp-beam)" d="M345 50L223 19v48z"/><circle cx="345" cy="50" r="22" fill="url(#glow)"/></g>
+          <path fill="#ffdf92" stroke="#264972" stroke-width="1.6" d="M339 45h12v10h-12z"/>
+          <path fill="none" stroke="#254972" stroke-width="1.1" d="M345 45v10m0-13v-8m-10 22v-4h20v4"/>
+          <path fill="#e55a46" d="M335 46l10-9 10 9z"/>
+          <path fill="#244772" d="M335 45h20v2h-20z"/>
+          <path fill="#f7eecc" d="M351 87h19v12h-19z"/>
+          <path fill="#dc5546" d="M348 88l5-7h15l5 7z"/>
+          <path fill="#244772" d="M355 90h4v5h-4zM363 90h4v5h-4z"/>
+          <path fill="#467998" d="M400 84l-26 10-41 2-24 7-10 5h101z"/>
+          <path fill="#285486" d="M400 93l-39 6-30 1-13 5-10 1-6 4-18 3h116z"/>
+          <path fill="#13365e" d="M400 94l-17 4-7 5-22 2-17 5-8 8-16 2 87 2z"/>
+          <g fill="#173f6a">
+            <use xlink:href="#fir" transform="translate(399 48) scale(1.84)"/>
+            <use xlink:href="#fir" transform="translate(382 77) scale(.94)"/>
+            <use xlink:href="#fir" transform="translate(372 88) scale(.67)"/>
+          </g>
+          <path fill="#316796" opacity=".7" d="M400 122h-70l39 3-18 2 38 2-15 2 26 5zM292 114h41l-16 2zM358 136h20l-10 2z"/>
+          <g id="voyage"><g class="boat"><path fill="#fff" d="M274 125l10-19v19zM286 113l6 12h-6z"/>
+          <path fill="#234577" d="M272 126h22l-5 4h-14z"/>
+          <path fill="#fff" d="M267 131h24l-10 1z"/></g></g>
+          <path class="night-tint" fill="#061731" opacity="0" d="M0-80h400v224H0z"/>
+          <path fill="url(#haze)" d="M0-80h400v224H0z"/>
+        </svg>
+        <h1><span id="today"></span><span id="weekday"></span></h1>
+        <p id="greeting"></p>
+        <div class="metrics" role="group" aria-label="按状态筛选">
+          <button id="pending-metric" type="button"><strong id="pending-count">0</strong>待完成</button>
+          <button id="overdue-metric" type="button"><strong id="overdue-count">0</strong>已逾期</button>
+        </div>
+      </header>
+      <div class="section-heading">
+        <details id="home-filter" class="task-menu quick-select opens-left">
+          <summary class="action secondary" data-dropdown-label="任务视图"><span data-dropdown-value>时间线</span></summary>
+          <div class="task-menu-options" role="group" aria-label="任务视图">
+            <button type="button" data-option="timeline" aria-pressed="true">时间线</button>
+            <button type="button" data-option="all" aria-pressed="false">全部</button>
+            <button type="button" data-option="open" aria-pressed="false">待完成</button>
+            <button type="button" data-option="overdue" aria-pressed="false">已逾期</button>
+            <button type="button" data-option="done" aria-pressed="false">已完成</button>
+          </div>
+        </details>
+        <div class="task-list-actions">
+          <button id="open-task-search" class="quiet task-search-toggle" type="button" aria-controls="task-search-panel" aria-expanded="false" aria-label="搜索任务"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Zm-2.1 5.4 5 5"/></svg></button>
+          <button id="task-sort" class="quiet sort-trigger" aria-label="任务排序" type="button" aria-haspopup="dialog" aria-controls="choice-sheet">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 20V4L3 8m14-4v16l4-4M7 4l4 4m6 12-4-4"/></svg><span class="field-value"></span>
+          </button>
+          <button id="new-task" class="action primary" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></svg>新建</button>
+        </div>
+      </div>
+      <div id="task-search-panel" class="task-search-panel" role="search" hidden>
+        <input id="task-search" type="text" role="searchbox" inputmode="search" autocomplete="off" aria-label="搜索任务" placeholder="搜索标题、内容或项目">
+        <button id="close-task-search" class="quiet" type="button" aria-label="关闭搜索">收起</button>
+      </div>
+      <div id="home-timeline" class="home-timeline" aria-label="任务时间线">
+        <div id="timeline-days" class="timeline-days"></div>
+        <section id="timeline-overdue" class="timeline-backlog" hidden>
+          <h3>已逾期</h3>
+          <ul id="timeline-overdue-tasks" class="task-list"></ul>
+        </section>
+        <section id="timeline-unscheduled" class="timeline-backlog" hidden>
+          <h3>未安排后续时间</h3>
+          <ul id="timeline-unscheduled-tasks" class="task-list"></ul>
+        </section>
+      </div>
+      <div id="home-task-list" class="home-task-list" hidden>
+        <ul id="task-list" class="task-list"></ul>
+        <p id="empty-tasks" class="empty" hidden></p>
+      </div>
+    </section>
+    <section id="projects-screen" class="screen" hidden>
+      <header class="section-heading">
+        <h1>项目</h1>
+        <button id="new-project" class="action primary" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></svg>新建项目</button>
+      </header>
+      <ul id="project-list" class="task-list"></ul>
+      <div id="projects-empty" class="empty" hidden>
+        <svg aria-hidden="true" viewBox="0 0 210 145" width="210">
+          <ellipse cx="105" cy="127" rx="77" ry="7" fill="#e0ecfb"/>
+          <g fill="none" stroke="#87b8f5" stroke-linecap="round" stroke-width="2">
+            <path d="M20 69h10m-5-5v10m148-36h13m-6-6v12M163 17h5m-2.5-2.5v5"/>
+            <path d="M28 96q-20-54 47-61T161 9" stroke-dasharray="3 6"/>
+          </g>
+          <path fill="#508fe9" d="M41 112L34 44q-1-8 7-8h34l15 13h69q8 0 8 8l-3 58z"/>
+          <g transform="rotate(-9 111 70)">
+            <rect x="62" y="24" rx="7" width="87" height="85" fill="#fff" stroke="#cadefa"/>
+            <path stroke="#95bff8" stroke-width="5" stroke-linecap="round" d="M96 44h36M96 58h24"/>
+            <path d="M74 44l6 6 9-12" stroke="#3f80ed" stroke-width="4" stroke-linecap="round" fill="none"/>
+          </g>
+          <path fill="#8dc3ff" d="M42 116l4-37q1-10 11-10h112q10 0 8 10l-8 39q-1 8-10 8H51q-10 0-9-10"/>
+          <path fill="#659ff0" d="M42 116l1-6q78 8 134-32l-8 40q-1 8-10 8H51q-10 0-9-10"/>
+          <path fill="#fff" d="M60 81h27v6H60z"/>
+          <path fill="#ffb454" d="M143 14l28-10-8 22-6-9z"/><path fill="#de8137" d="M157 17l14-13-16 18z"/>
+        </svg>
+        <h2>还没有进行中的项目</h2>
+        <p>把同一门课的作业、考试和笔记放在一起，<br>随时查看进度和下一项截止时间。</p>
+      </div>
+      <details id="archived-projects" class="panel task-options" hidden>
+        <summary>已归档项目</summary>
+        <ul id="archived-project-list" class="task-list"></ul>
+      </details>
+    </section>
+    <section id="project-screen" class="screen" hidden>
+      <header class="detail-heading">
+        <h1 id="project-title"></h1>
+        <button id="edit-project" class="action secondary" type="button" aria-label="编辑项目">编辑</button>
+      </header>
+      <p id="project-description" class="muted preserve-lines" hidden></p>
+      <section class="hero project-progress">
+        <div class="section-heading"><h2>项目进度</h2><span id="project-archived" class="pill" hidden>已归档</span></div>
+        <p id="project-count"></p>
+        <progress id="project-progress" max="1" value="0" aria-label="项目进度"></progress>
+        <p id="project-next" hidden></p>
+      </section>
+      <div class="section-heading">
+        <h2>项目任务</h2>
+        <button id="new-project-task" class="action secondary" type="button">新建任务</button>
+      </div>
+      <ul id="project-tasks" class="task-list"></ul>
+      <p id="project-tasks-empty" class="empty" hidden>这个项目还没有任务。</p>
+      <section class="panel">
+        <h2>项目笔记</h2>
+        <p id="project-note" class="preserve-lines"></p>
+      </section>
+      <div class="project-actions">
+        <button id="archive-project" class="quiet" type="button"></button>
+        <button id="delete-project" class="quiet danger" type="button">删除项目</button>
+      </div>
+    </section>
+    <section id="project-form-screen" class="screen" hidden>
+      <h1 id="project-form-title"></h1>
+      <form id="project-form" class="task-form">
+        <div class="panel task-basics">
+          <label>项目名称<input name="name" required maxlength="100" autocomplete="off"></label>
+          <label>项目简介<textarea name="description" rows="2" maxlength="1000"></textarea></label>
+          <label>项目笔记<textarea name="note" rows="5" maxlength="6000"></textarea></label>
+        </div>
+        <div class="action-dock"><button class="action primary" type="submit">保存项目</button></div>
+      </form>
+    </section>
+    <section id="agenda-screen" class="screen" hidden>
+      <header class="section-heading">
+        <h1>日历</h1>
+        <button id="agenda-today" class="action secondary" type="button">今天</button>
+      </header>
+      <section class="panel agenda-month" aria-label="月历">
+        <div class="picker-navigation">
+          <button id="agenda-prev" class="picker-arrow previous" type="button" aria-label="上个月"></button>
+          <h2 id="agenda-month-label" aria-live="polite"></h2>
+          <button id="agenda-next" class="picker-arrow" type="button" aria-label="下个月"></button>
+        </div>
+        <div class="picker-weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+        <div id="agenda-dates" class="picker-dates agenda-dates" role="group" aria-label="日期"></div>
+        <div class="agenda-legend">
+          <span class="due-mark">截止</span><span class="plan-mark">待做</span><span class="instant-mark">定时</span><span class="repeat-mark">循环</span><span class="active-mark">进行中</span>
+        </div>
+      </section>
+      <section class="agenda-day" aria-labelledby="agenda-day-label">
+        <div class="section-heading">
+          <h2 id="agenda-day-label"></h2>
+          <button id="agenda-new" class="action primary" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></svg>安排待做</button>
+        </div>
+        <ul id="agenda-events" class="task-list"></ul>
+        <p id="agenda-empty" class="empty" hidden>这天没有安排。</p>
+      </section>
+    </section>
+    <section id="someday-screen" class="screen" hidden>
+      <header class="section-heading someday-heading">
+        <h1>随手记</h1>
+        <details id="someday-appearance" class="task-menu quick-select">
+          <summary id="someday-appearance-trigger" class="action secondary" data-dropdown-label="随手记主题"><span id="someday-appearance-label" data-dropdown-value>水球</span></summary>
+          <div class="task-menu-options" role="group" aria-label="随手记主题">
+            <button type="button" data-option="bubbles" aria-pressed="true">水球</button>
+            <button type="button" data-option="wall" aria-pressed="false">便签墙</button>
+            <button type="button" data-option="list" aria-pressed="false">列表</button>
+          </div>
+        </details>
+        <button id="someday-new" class="action primary" type="button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></svg>记一条</button>
+      </header>
+      <div class="someday-controls">
+      <details id="someday-filters" class="task-menu quick-select opens-left">
+        <summary class="action secondary" data-dropdown-label="随手记筛选"><span data-dropdown-value>想做</span></summary>
+        <div class="task-menu-options" role="group" aria-label="随手记筛选">
+          <button type="button" data-option="active" aria-pressed="true">想做</button>
+          <button type="button" data-option="all" aria-pressed="false">全部</button>
+          <button type="button" data-option="open" aria-pressed="false">未开始</button>
+          <button type="button" data-option="doing" aria-pressed="false">进行中</button>
+          <button type="button" data-option="done" aria-pressed="false">已完成</button>
+          <button type="button" data-option="dropped" aria-pressed="false">不再做</button>
+        </div>
+      </details>
+        <div id="someday-bubble-tools" class="someday-map-toolbar" role="group" aria-label="水球图缩放">
+          <button id="someday-zoom-out" class="quiet" type="button" aria-label="缩小">−</button>
+          <button id="someday-zoom-in" class="quiet" type="button" aria-label="放大">＋</button>
+          <button id="someday-map-fit" class="quiet" type="button">全图</button>
+        </div>
+        <div id="someday-wall-tools" class="someday-map-toolbar" role="group" aria-label="便签墙缩放" hidden>
+          <button id="wall-zoom-out" class="quiet" type="button" aria-label="缩小">−</button>
+          <button id="wall-zoom-in" class="quiet" type="button" aria-label="放大">＋</button>
+          <button id="wall-map-fit" class="quiet" type="button">全图</button>
+        </div>
+      </div>
+      <div id="someday-board" class="someday-board">
+        <div id="someday-map" class="someday-map" role="region" aria-label="随手记水球图" tabindex="0">
+          <div id="someday-items" class="someday-world"></div>
+        </div>
+        <p id="someday-empty" class="someday-map-empty" hidden></p>
+      </div>
+      <div id="someday-wall" class="someday-wall" aria-label="便签墙" hidden>
+        <div id="someday-wall-map" class="someday-map" role="region" aria-label="自由便签墙" tabindex="0">
+          <div id="someday-wall-items" class="someday-world"></div>
+        </div>
+        <p id="someday-wall-empty" class="someday-map-empty" hidden></p>
+      </div>
+      <div id="someday-list" aria-label="随手记列表" hidden>
+        <ul id="someday-list-items" class="task-list"></ul>
+        <p id="someday-list-empty" class="empty" hidden></p>
+      </div>
+    </section>
+    <section id="someday-detail-screen" class="screen" hidden>
+      <div class="note-task-actions">
+        <button type="button" id="convert-note" class="action secondary">转为任务</button>
+        <span class="muted" id="note-status"></span>
+      </div>
+      <div id="someday-inline"></div>
+      <button id="someday-delete" class="quiet danger" type="button">删除事项</button>
+    </section>
+    <section id="detail-screen" class="screen" hidden>
+      <header class="detail-heading">
+        <div class="detail-title-group">
+          <h1 id="detail-title" class="detail-read"></h1>
+          <div id="task-edit-title-slot" data-detail-edit-slot></div>
+          <div class="detail-meta">
+            <span id="detail-status" class="pill" role="status"></span>
+            <span id="detail-project" class="muted detail-read"></span>
+          </div>
+          <div id="task-edit-project-slot" class="detail-edit-project" data-detail-edit-slot></div>
+        </div>
+        <div class="detail-header-actions">
+          <button id="edit" class="action secondary" type="button" aria-pressed="false">编辑</button>
+          <button id="delete" class="action danger detail-read" type="button" aria-label="删除任务" aria-haspopup="dialog" aria-controls="delete-dialog">删除</button>
+        </div>
+      </header>
+      <div id="task-calendar-result" class="task-calendar-result" hidden>
+        <p id="task-calendar-message" role="status"></p>
+        <button id="task-calendar-next" class="quiet" type="button" hidden></button>
+      </div>
+      <section id="schedule" class="schedule" aria-labelledby="schedule-title">
+        <div class="schedule-heading"><h2 id="schedule-title">时间安排</h2>
+          <button id="defer-task" type="button" class="quiet detail-read">延期</button>
+        </div>
+        <div class="timeline detail-read">
+          <div id="detail-start-row" hidden><span>开始</span><time id="detail-start"></time></div>
+          <div id="detail-plan-row" hidden><span>预计去做</span><time id="detail-plan"></time></div>
+          <div id="detail-instant-row" hidden><span>定时提醒</span><time id="detail-instant"></time></div>
+          <div id="detail-deadline-row" hidden><span>截止</span><time id="detail-deadline"></time></div>
+        </div>
+        <p id="detail-day-reminder" class="schedule-reminder detail-read" hidden>截止前 1 天和 30 分钟各提醒一次</p>
+        <div id="task-edit-times-slot" data-detail-edit-slot></div>
+      </section>
+      <button type="button" id="show-note" class="quiet detail-read" hidden>查看原随手记 ›</button>
+      <section class="panel detail-read steps-panel" id="steps-read">
+        <div class="steps-head"><h2>子任务</h2><span id="steps-count"></span>
+          <button class="quiet" type="button" id="edit-steps">添加</button></div>
+        <progress id="steps-progress" aria-label="子任务进度" hidden></progress>
+        <div id="steps-list"></div>
+      </section>
+      <div id="steps-edit-slot" data-detail-edit-slot></div>
+      <section id="detail-repeat" class="panel" hidden>
+        <header class="repeat-detail-heading detail-read">
+          <h2>循环提醒</h2>
+          <button id="repeat-series-toggle" type="button" class="quiet"></button>
+        </header>
+        <ul id="detail-repeat-rules" class="repeat-summary detail-read"></ul>
+        <div id="task-edit-repeat-slot" data-detail-edit-slot></div>
+      </section>
+      <section class="panel" aria-labelledby="content-title">
+        <h2 id="content-title">任务内容</h2>
+        <p id="detail-description" class="preserve-lines detail-read"></p>
+        <div id="task-detail-photos" class="entry-photo-grid detail-read" hidden></div>
+        <div id="task-edit-description-slot" data-detail-edit-slot></div>
+      </section>
+      <section class="task-meta-panel">
+        <div id="detail-notes" hidden>
+          <h2>备注</h2>
+          <p id="detail-remark" class="preserve-lines detail-read"></p>
+          <div id="task-edit-notes-slot" data-detail-edit-slot></div>
+        </div>
+        <dl class="ratings-summary detail-read">
+          <div><dt>难度</dt><dd id="detail-difficulty"></dd></div>
+          <div><dt>紧急程度</dt><dd id="detail-urgency"></dd></div>
+        </dl>
+        <div id="task-edit-ratings-slot" data-detail-edit-slot></div>
+      </section>
+      <div class="action-dock detail-action-dock">
+        <button id="complete" class="action primary detail-read" type="button">标记完成</button>
+        <button class="action primary" type="submit" form="task-form" data-detail-edit-slot>保存修改</button>
+      </div>
+    </section>
+    <section id="form-screen" class="screen" hidden>
+      <h1 id="form-title">新建任务</h1>
+      <form id="task-form" class="task-form">
+        <div class="panel task-basics">
+          <label id="task-title-field"><span class="task-label">任务标题</span><input name="title" required maxlength="100" autocomplete="off" placeholder="要做什么？"></label>
+          <label id="task-description-field"><span class="task-label">任务内容</span><textarea name="description" maxlength="2000" rows="2" placeholder="补充细节（选填）"></textarea></label>
+          <div id="task-photo-fields" class="entry-photo-fields">
+            <div class="entry-photo-grid"></div>
+            <button type="button" class="action secondary" data-add-photo>＋ 添加照片</button>
+            <p class="entry-photo-status" role="status" hidden></p>
+          </div>
+        </div>
+        <section id="steps-edit" class="panel steps-panel">
+          <div class="steps-head"><h2>子任务</h2><button type="button" id="step-add" class="quiet">＋ 添加</button></div>
+          <div id="step-inputs"></div>
+        </section>
+        <div class="panel task-basics">
+          <fieldset id="task-time-fields" class="time-fields">
+            <legend>时间安排</legend>
+            <button class="field-trigger" data-time-field="start_time" type="button" aria-haspopup="dialog">
+              <span class="field-label">开始时间</span><time class="field-value"></time>
+            </button>
+            <input name="start_time" type="hidden">
+            <div class="duration-field" role="group" aria-labelledby="duration-label">
+              <span id="duration-label" class="field-label">持续时长</span>
+              <div class="duration-parts">
+                <label><input id="duration-days" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="duration-hint duration-error">天</label>
+                <label><input id="duration-hours" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="duration-hint duration-error">小时</label>
+                <label><input id="duration-minutes" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="duration-hint duration-error">分钟</label>
+              </div>
+            </div>
+            <p id="duration-hint" class="duration-hint">根据开始时间和时长自动计算截止时间</p>
+            <p id="duration-error" class="duration-error" role="alert" hidden></p>
+            <button class="field-trigger" data-time-field="deadline" type="button" aria-haspopup="dialog">
+              <span class="field-label">截止时间</span><time class="field-value"></time>
+            </button>
+            <input name="deadline" type="hidden">
+            <button class="field-trigger plan-field" data-time-field="plan_time" type="button" aria-haspopup="dialog">
+              <span class="field-label">预计去做</span><time class="field-value">添加安排</time>
+            </button>
+            <input name="plan_time" type="hidden">
+            <input name="plan_precision" type="hidden">
+            <button class="field-trigger" data-time-field="instant_time" type="button" aria-haspopup="dialog">
+              <span class="field-label">定时提醒</span><time class="field-value">到点提醒</time>
+            </button>
+            <input name="instant_time" type="hidden">
+            <label id="deadline-reminder-option" class="reminder-switch" hidden>
+              <span>截止前一天提醒</span>
+              <input name="remind_day_before" type="checkbox">
+              <span class="reminder-switch-track" aria-hidden="true"></span>
+            </label>
+          </fieldset>
+          <button id="project-choice" class="field-trigger choice-trigger" type="button" aria-haspopup="dialog" aria-controls="choice-sheet">
+            <span class="field-label">所属项目</span><span class="field-value">独立任务</span>
+          </button>
+        </div>
+        <section id="task-repeat-fields" class="panel repeat-panel" aria-label="循环提醒">
+          <label class="reminder-switch">
+            <span>循环提醒</span>
+            <input id="repeat-enabled" type="checkbox" aria-controls="repeat-config">
+            <span class="reminder-switch-track" aria-hidden="true"></span>
+          </label>
+          <div id="repeat-config" hidden>
+            <ul id="repeat-rules" class="repeat-rules"></ul>
+            <button id="repeat-add" class="action secondary repeat-add" type="button" aria-haspopup="dialog"><span aria-hidden="true">＋</span>添加提醒</button>
+          </div>
+        </section>
+          <div id="task-ratings-fields" class="task-ratings panel">
+            <fieldset class="rating-field" data-rating="difficulty"><legend>难度</legend><div class="rating-choices"></div></fieldset>
+            <fieldset class="rating-field" data-rating="urgency"><legend>紧急程度</legend><div class="rating-choices"></div></fieldset>
+          </div>
+        <details id="task-options" class="panel task-options">
+          <summary>备注</summary>
+          <div class="options-fields">
+            <label id="task-remark-field"><span class="task-label">备注</span><textarea name="remark" maxlength="1000" rows="2" placeholder="还没有备注"></textarea></label>
+          </div>
+        </details>
+        <div class="action-dock">
+          <button class="action primary" type="submit">保存任务</button>
+        </div>
+      </form>
+    </section>
+    <section id="calendar-screen" class="screen" hidden>
+      <h1>设置</h1>
+      <section class="panel">
+        <h2>外观</h2>
+        <div class="segmented" id="theme-options" role="group" aria-label="外观">
+          <button type="button" data-mode="auto">跟随系统</button><button type="button" data-mode="light">浅色</button><button type="button" data-mode="dark">深色</button>
+        </div>
+        <label class="reminder-switch"><span>灯塔动画</span><input type="checkbox" id="motion"><span class="reminder-switch-track" aria-hidden="true"></span></label>
+      </section>
+      <section class="panel">
+        <h2>桌面小组件</h2>
+        <div class="widget-actions">
+          <button class="action secondary" id="pin-today" type="button">预览今日任务</button>
+          <button class="action secondary" id="pin-due" type="button">预览近期截止</button>
+        </div>
+        <p class="muted">也可以长按桌面空白处，在小组件列表搜索 NorthTock。添加后会在桌面显示任务标题和时间。</p>
+      </section>
+      <section class="panel calendar-panel">
+        <div class="calendar-heading">
+          <h2>日历同步</h2>
+          <span id="calendar-state" class="pill"></span>
+        </div>
+        <p>待做和截止默认提前 30 分钟提醒，定时提醒与循环提醒会在设定时间触发。完成任务会取消该任务的提醒。</p>
+        <p id="calendar-status" class="muted" role="status"></p>
+        <button id="calendar-permission" class="action primary" type="button" hidden>授权日历</button>
+        <button id="calendar-choice" class="field-trigger choice-trigger" type="button" aria-haspopup="dialog" aria-controls="choice-sheet" hidden>
+          <span class="field-label">接收日历</span><span class="field-value"></span>
+        </button>
+        <div id="calendar-target" class="calendar-target" hidden>
+          <span class="field-label">接收日历</span><strong id="calendar-target-name"></strong>
+        </div>
+        <button id="calendar-enable" class="action primary" type="button" hidden>开启日历提醒</button>
+        <div id="calendar-actions" class="detail-actions" hidden>
+          <button id="calendar-now" class="action secondary" type="button">立即更新</button>
+          <button id="calendar-disable" class="quiet" type="button">关闭同步</button>
+        </div>
+      </section>
+    </section>
+    <section class="screen" id="review-screen" hidden>
+      <div class="section-heading"><h1>时间回顾</h1>
+        <div class="segmented" id="review-period" role="group" aria-label="统计周期">
+          <button type="button" data-period="week">周</button><button type="button" data-period="month">月</button>
+        </div>
+      </div>
+      <section class="panel review-panel">
+        <div class="picker-navigation">
+          <button type="button" class="picker-arrow previous" id="review-prev" aria-label="上一期"></button>
+          <h2 id="review-label" aria-live="polite"></h2>
+          <button type="button" class="picker-arrow" id="review-next" aria-label="下一期"></button>
+        </div>
+        <div class="review-grid">
+          <div>完成任务<strong id="review-total"></strong></div>
+          <div>按时完成率<strong id="review-rate"></strong></div>
+          <div>延期次数<strong id="review-delays"></strong></div>
+        </div>
+        <div id="review-chart" aria-label="每日完成数量"></div>
+        <p id="review-note" class="muted"></p>
+      </section>
+      <div class="section-heading"><h2>已完成</h2><button id="review-current" type="button" class="quiet">回到本周</button></div>
+      <ul id="review-list" class="task-list"></ul>
+      <p id="review-empty" class="empty" hidden>这段时间还没有完成记录。</p>
+    </section>
+    <dialog class="bottom-sheet" id="defer-sheet" aria-labelledby="defer-title">
+      <header class="picker-heading"><h2 id="defer-title">任务延期</h2><button class="quiet" type="button" id="defer-cancel">取消</button></header>
+      <div class="segmented" id="defer-fields" role="group" aria-label="调整时间"></div>
+      <p class="muted" id="defer-before"></p>
+      <div class="segmented" id="defer-days" role="group" aria-label="延后天数">
+        <button type="button" data-days="1">一天</button><button type="button" data-days="3">三天</button>
+        <button type="button" data-days="7">一周</button><button type="button" data-days="0">自定义</button>
+      </div>
+      <label id="defer-custom" hidden>新的时间<input id="defer-input" type="datetime-local" max="9999-12-31T23:59"></label>
+      <p id="defer-result" aria-live="polite"></p>
+      <p class="muted">只调整所选时间。已开启日历同步时，对应提醒会一起更新。</p>
+      <button id="defer-save" class="action primary" type="button">确认延期</button>
+    </dialog>
+    <dialog id="date-picker" class="bottom-sheet" aria-labelledby="picker-title">
+      <header class="picker-heading">
+        <h2 id="picker-title"></h2>
+        <div class="picker-quick">
+          <button type="button" data-day-offset="0">今天</button>
+          <button type="button" data-day-offset="1">明天</button>
+        </div>
+      </header>
+      <div class="picker-calendar">
+        <div class="picker-navigation">
+          <button id="picker-prev" class="picker-arrow" type="button" aria-label="上个月"></button>
+          <button id="picker-period" type="button" aria-expanded="false" aria-controls="picker-months" autofocus></button>
+          <button id="picker-next" class="picker-arrow" type="button" aria-label="下个月"></button>
+        </div>
+        <div id="picker-days">
+          <div class="picker-weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+          <div id="picker-dates" class="picker-dates" role="group" aria-label="日期"></div>
+        </div>
+        <div id="picker-months" class="picker-months" role="group" aria-label="月份" hidden></div>
+      </div>
+      <div id="picker-precision" class="plan-precision" role="group" aria-label="预计时间精度" hidden>
+        <button type="button" data-precision="day">仅日期</button>
+        <button type="button" data-precision="morning">上午</button>
+        <button type="button" data-precision="afternoon">下午</button>
+        <button type="button" data-precision="evening">晚上</button>
+        <button type="button" data-precision="time">具体时间</button>
+      </div>
+      <p id="picker-plan-hint" class="muted" hidden></p>
+      <div id="picker-time" class="picker-time" role="group" aria-label="时间（24 小时制）">
+        <span>时间</span>
+        <div class="picker-time-inputs">
+          <input id="picker-hour" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="小时">
+          <span aria-hidden="true">:</span>
+          <input id="picker-minute" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="分钟">
+        </div>
+      </div>
+      <p id="picker-error" role="alert" hidden></p>
+      <footer class="picker-actions">
+        <button id="picker-clear" class="quiet" type="button" hidden>清除时间</button>
+        <button id="picker-cancel" class="action secondary" type="button">取消</button>
+        <button id="picker-apply" class="action primary" type="button">确定</button>
+      </footer>
+    </dialog>
+    <dialog id="repeat-editor" class="bottom-sheet repeat-editor" aria-labelledby="repeat-editor-title">
+      <header class="picker-heading">
+        <h2 id="repeat-editor-title">添加提醒</h2>
+        <button id="repeat-remove" class="quiet danger" type="button" hidden>删除提醒</button>
+      </header>
+      <div class="repeat-frequency" role="group" aria-label="重复频率">
+        <button type="button" data-part="frequency" data-value="daily" autofocus>每天</button>
+        <button type="button" data-part="frequency" data-value="weekly">每周</button>
+        <button type="button" data-part="frequency" data-value="monthly">每月</button>
+        <button type="button" data-part="frequency" data-value="yearly">每年</button>
+      </div>
+      <div id="repeat-week" class="repeat-choice" role="group" aria-label="星期" hidden>
+        <p>星期</p><div class="repeat-choice-grid"></div>
+      </div>
+      <div id="repeat-month" class="repeat-choice" role="group" aria-label="月份" hidden>
+        <p>月份</p><div class="repeat-choice-grid"></div>
+      </div>
+      <div id="repeat-day" class="repeat-choice" role="group" aria-label="日期" hidden>
+        <p>日期</p><div class="repeat-choice-grid"></div>
+      </div>
+      <p id="repeat-date-hint" class="muted" hidden>没有这一天的月份或年份会跳过。</p>
+      <div class="picker-time" role="group" aria-label="提醒时间（24 小时制）">
+        <span>提醒时间</span>
+        <div class="picker-time-inputs">
+          <input id="repeat-hour" aria-label="小时" type="text" inputmode="numeric" maxlength="2" autocomplete="off">
+          <span aria-hidden="true">:</span>
+          <input id="repeat-minute" aria-label="分钟" type="text" inputmode="numeric" maxlength="2" autocomplete="off">
+        </div>
+      </div>
+      <p id="repeat-error" role="alert" hidden></p>
+      <footer class="picker-actions">
+        <button id="repeat-cancel" class="action secondary" type="button">取消</button>
+        <button id="repeat-apply" class="action primary" type="button">添加</button>
+      </footer>
+    </dialog>
+    <dialog id="choice-sheet" class="bottom-sheet choice-sheet" aria-labelledby="choice-title">
+      <header class="picker-heading">
+        <h2 id="choice-title"></h2>
+        <button id="choice-cancel" class="quiet" type="button">取消</button>
+      </header>
+      <ul id="choice-options" class="choice-options" aria-labelledby="choice-title"></ul>
+    </dialog>
+    <dialog id="someday-editor" class="bottom-sheet someday-editor" aria-labelledby="someday-editor-title">
+      <header class="picker-heading">
+        <h2 id="someday-editor-title" tabindex="-1" autofocus>记一条</h2>
+      </header>
+      <form id="someday-form">
+        <label class="someday-direct-title"><span>事项</span><input id="someday-detail-title" name="title" required maxlength="100" placeholder="比如：买一副手套" autocomplete="off"></label>
+        <div id="someday-photo-fields" class="entry-photo-fields">
+          <div class="entry-photo-grid"></div>
+          <button type="button" class="action secondary" data-add-photo>＋ 添加照片</button>
+          <p class="entry-photo-status" role="status" hidden></p>
+        </div>
+        <label>简介<textarea id="someday-detail-note" name="note" rows="3" maxlength="1000" placeholder="还没有简介"></textarea></label>
+        <fieldset class="rating-field">
+          <legend>想做程度</legend>
+          <div id="someday-rating" class="rating-choices someday-rating"></div>
+        </fieldset>
+        <fieldset class="someday-state">
+          <legend>状态</legend>
+          <div id="someday-states" class="filters" role="group" aria-label="事项状态"></div>
+        </fieldset>
+        <details id="someday-color-settings" class="someday-color task-options">
+          <summary>水球颜色<span id="someday-color-preview" class="someday-color-swatch" aria-hidden="true"></span></summary>
+          <div class="someday-color-options">
+            <div id="someday-color-board" class="someday-color-board" tabindex="0" role="group" aria-label="色板，左右调饱和度，上下调亮度">
+              <span id="someday-color-cursor" class="someday-color-cursor" aria-hidden="true"></span>
+            </div>
+            <label for="someday-hue">色相</label>
+            <input id="someday-hue" class="someday-hue" type="range" min="0" max="359" value="0">
+            <output class="someday-rgb" aria-label="RGB 颜色">
+              <span>R <b id="someday-red"></b></span><span>G <b id="someday-green"></b></span><span>B <b id="someday-blue"></b></span>
+            </output>
+          </div>
+        </details>
+        <details id="someday-wall-style" class="someday-color task-options">
+          <summary>便签样式</summary>
+          <div class="wall-style-fields">
+            <label for="wall-angle" class="wall-angle-label">旋转角度 <output id="wall-angle-value" for="wall-angle">0°</output></label>
+            <input id="wall-angle" type="range" min="-180" max="180" step="1" value="0">
+            <fieldset class="wall-fasteners">
+              <legend>贴法</legend>
+              <div id="wall-fasteners" class="wall-fastener-grid">
+                <label><input type="radio" name="wallFastener" value="pin"><span class="wall-fastener pin" aria-hidden="true"></span><span>红图钉</span></label>
+                <label><input type="radio" name="wallFastener" value="sage-pin"><span class="wall-fastener sage-pin" aria-hidden="true"></span><span>绿图钉</span></label>
+                <label><input type="radio" name="wallFastener" value="tape"><span class="wall-fastener tape" aria-hidden="true"></span><span>米黄胶带</span></label>
+                <label><input type="radio" name="wallFastener" value="blue-tape"><span class="wall-fastener blue-tape" aria-hidden="true"></span><span>蓝纹胶带</span></label>
+              </div>
+            </fieldset>
+            <details id="wall-paper-color-settings" class="someday-color task-options">
+              <summary>纸张颜色<span id="wall-paper-color-preview" class="someday-color-swatch wall-paper-swatch" aria-hidden="true"></span></summary>
+              <div class="someday-color-options">
+                <div id="wall-paper-color-board" class="someday-color-board" tabindex="0" role="group" aria-label="便签纸张色板，左右调饱和度，上下调亮度">
+                  <span id="wall-paper-color-cursor" class="someday-color-cursor" aria-hidden="true"></span>
+                </div>
+                <label for="wall-paper-hue">色相</label>
+                <input id="wall-paper-hue" class="someday-hue" type="range" min="0" max="359" value="0">
+                <output class="someday-rgb" aria-label="便签 RGB 颜色">
+                  <span>R <b id="wall-paper-red"></b></span><span>G <b id="wall-paper-green"></b></span><span>B <b id="wall-paper-blue"></b></span>
+                </output>
+              </div>
+            </details>
+          </div>
+        </details>
+        <p id="someday-error" class="duration-error" role="alert" hidden></p>
+        <footer id="someday-form-actions" class="picker-actions">
+          <button id="someday-cancel" class="action secondary" type="button">取消</button>
+          <button id="someday-save" class="action primary" type="submit">保存</button>
+        </footer>
+      </form>
+    </dialog>
+    <dialog id="photo-viewer" class="photo-viewer" aria-label="照片预览">
+      <button id="close-photo" class="action secondary" type="button" autofocus>关闭</button>
+      <img id="full-photo" alt="附件照片">
+    </dialog>
+    <dialog id="delete-dialog" class="bottom-sheet confirmation-sheet" aria-labelledby="delete-title" aria-describedby="delete-description">
+      <h2 id="delete-title"></h2>
+      <p id="delete-description"></p>
+      <div class="picker-actions">
+        <button id="cancel-delete" class="action secondary" type="button" autofocus>取消</button>
+        <button id="confirm-delete" class="action delete-action" type="button">确认删除</button>
+      </div>
+    </dialog>
+  </main>
+  <nav id="bottom-nav" class="bottom-nav" aria-label="主导航">
+    <button type="button" data-tab="home"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3h6m-8 1H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1M8 12l3 3 5-6"/></svg>任务</button>
+    <button type="button" data-tab="projects"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V6a2 2 0 0 1 2-2h5l2.5 3H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8ZM3 10h18"/></svg>项目</button>
+    <button type="button" data-tab="agenda"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM8 3v4m8-4v4M3 10h18M8 14h1m3 0h1m3 0h.2M8 17h1m3 0h1"/></svg>日历</button>
+    <button type="button" data-tab="someday"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9l-5 5H6a2 2 0 0 1-2-2ZM15 20v-4a1 1 0 0 1 1-1h4M8 9h8m-8 4h4"/></svg>随手记</button>
+  </nav>
+</body>
+</html>
